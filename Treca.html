@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Treca · App de transporte para oficinistas CDMX</title>
+<style>
+  html, body { margin: 0; background: #f0eee9; font-family: 'Inter', -apple-system, system-ui, sans-serif; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel" src="ios-frame.jsx"></script>
+<script type="text/babel" src="android-frame.jsx"></script>
+<script type="text/babel" src="browser-window.jsx"></script>
+<script type="text/babel" src="design-canvas.jsx"></script>
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+
+<script type="text/babel" src="treca-ui.jsx"></script>
+<script type="text/babel" src="treca-passenger-a.jsx"></script>
+<script type="text/babel" src="treca-passenger-b.jsx"></script>
+<script type="text/babel" src="treca-other.jsx"></script>
+<script type="text/babel" src="treca-prototype.jsx"></script>
+
+<script type="text/babel" data-presets="react">
+
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "palette": "navy",
+  "fontWeightHeader": "extrabold",
+  "density": "comfortable"
+}/*EDITMODE-END*/;
+
+const PALETTES = {
+  navy:    { name:'Navy corporativo', navy900:'#0B2540', blue600:'#2D6CDF', amber:'#F2C94C' },
+  slate:   { name:'Slate moderno',    navy900:'#1B2638', blue600:'#3B82F6', amber:'#FBBF24' },
+  midnight:{ name:'Midnight oscuro',  navy900:'#0A0F1F', blue600:'#22D3EE', amber:'#F59E0B' },
+};
+
+function applyPalette(p) {
+  const pal = PALETTES[p] || PALETTES.navy;
+  // Mutate TRECA globals so all components see the new color
+  window.TRECA.navy900 = pal.navy900;
+  window.TRECA.blue600 = pal.blue600;
+  window.TRECA.amber   = pal.amber;
+}
+
+function App() {
+  const [tweaks, setTweak] = useTweaks(TWEAK_DEFAULTS);
+
+  React.useEffect(() => { applyPalette(tweaks.palette); }, [tweaks.palette]);
+
+  // Re-render counter — when palette changes we need a fresh tree
+  const [renderKey, setRenderKey] = React.useState(0);
+  React.useEffect(() => { setRenderKey(k => k+1); }, [tweaks.palette]);
+
+  return (
+    <div key={renderKey}>
+      <TopHeader/>
+
+      <DesignCanvas>
+        {/* ━━━━━━━━━━━━━━━━━━ DESIGN SYSTEM ━━━━━━━━━━━━━━━━━━ */}
+        <DCSection id="system" title="01 · Sistema de diseño" subtitle="Tokens, tipografía y componentes base">
+          <DCArtboard id="brand" label="Identidad" width={420} height={520}>
+            <BrandSheet/>
+          </DCArtboard>
+          <DCArtboard id="colors" label="Color" width={420} height={520}>
+            <ColorsSheet/>
+          </DCArtboard>
+          <DCArtboard id="components" label="Componentes" width={540} height={520}>
+            <ComponentsSheet/>
+          </DCArtboard>
+        </DCSection>
+
+        {/* ━━━━━━━━━━━━━━━━━━ INTERACTIVE PROTOTYPE ━━━━━━━━━━━━━━━━━━ */}
+        <DCSection id="prototype" title="02 · Prototipo interactivo" subtitle="Pasajero · navegable. Haz tap dentro del teléfono.">
+          <DCArtboard id="proto" label="Flujo completo · Pasajero" width={760} height={920}>
+            <TrecaPrototype/>
+          </DCArtboard>
+        </DCSection>
+
+        {/* ━━━━━━━━━━━━━━━━━━ PASSENGER FRAMES ━━━━━━━━━━━━━━━━━━ */}
+        <DCSection id="passenger" title="03 · App del pasajero (iOS)" subtitle="Onboarding → reserva → tracking">
+          <DCArtboard id="p1" label="Onboarding" width={410} height={870}>
+            <IOSDevice width={390} height={844}><ScreenOnboarding/></IOSDevice>
+          </DCArtboard>
+          <DCArtboard id="p2" label="Inicio · Sheet peek" width={410} height={870}>
+            <IOSDevice width={390} height={844}>
+              <ScreenHome sheet="peek"/><PTabBar/>
+            </IOSDevice>
+          </DCArtboard>
+          <DCArtboard id="p3" label="Inicio · Sheet half" width={410} height={870}>
+            <IOSDevice width={390} height={844}>
+              <ScreenHome sheet="half"/><PTabBar/>
+            </IOSDevice>
+          </DCArtboard>
+          <DCArtboard id="p4" label="Detalle de ruta" width={410} height={870}>
+            <IOSDevice width={390} height={844}><ScreenRoute/></IOSDevice>
+          </DCArtboard>
+          <DCArtboard id="p5" label="Elegir asiento" width={410} height={870}>
+            <IOSDevice width={390} height={844}><ScreenSeat/></IOSDevice>
+          </DCArtboard>
+          <DCArtboard id="p6" label="Pago" width={410} height={870}>
+            <IOSDevice width={390} height={844}><ScreenPay/></IOSDevice>
+          </DCArtboard>
+        </DCSection>
+
+        <DCSection id="passenger2" title="04 · Pasajero · pase y viaje en vivo">
+          <DCArtboard id="p7" label="Confirmación" width={410} height={870}>
+            <IOSDevice width={390} height={844}><ScreenConfirm/></IOSDevice>
+          </DCArtboard>
+          <DCArtboard id="p8" label="Boarding pass" width={410} height={870}>
+            <IOSDevice width={390} height={844}><ScreenPass/></IOSDevice>
+          </DCArtboard>
+          <DCArtboard id="p9" label="Tracking en vivo" width={410} height={870}>
+            <IOSDevice width={390} height={844}><ScreenTrack/></IOSDevice>
+          </DCArtboard>
+          <DCArtboard id="p10" label="Chat conductor" width={410} height={870}>
+            <IOSDevice width={390} height={844}><ScreenChat/></IOSDevice>
+          </DCArtboard>
+          <DCArtboard id="p11" label="Historial" width={410} height={870}>
+            <IOSDevice width={390} height={844}>
+              <ScreenTrips/><PTabBar active="trips"/>
+            </IOSDevice>
+          </DCArtboard>
+          <DCArtboard id="p12" label="Perfil" width={410} height={870}>
+            <IOSDevice width={390} height={844}>
+              <ScreenProfile/><PTabBar active="profile"/>
+            </IOSDevice>
+          </DCArtboard>
+        </DCSection>
+
+        {/* ━━━━━━━━━━━━━━━━━━ DRIVER ━━━━━━━━━━━━━━━━━━ */}
+        <DCSection id="driver" title="05 · App del conductor (Android)" subtitle="Turno, roster y navegación">
+          <DCArtboard id="d1" label="Inicio de turno" width={430} height={910}>
+            <AndroidDevice width={412} height={892}><DriverShiftStart/></AndroidDevice>
+          </DCArtboard>
+          <DCArtboard id="d2" label="Roster del viaje" width={430} height={910}>
+            <AndroidDevice width={412} height={892}><DriverRoster/></AndroidDevice>
+          </DCArtboard>
+          <DCArtboard id="d3" label="Navegación + incidencias" width={430} height={910}>
+            <AndroidDevice width={412} height={892}><DriverNav/></AndroidDevice>
+          </DCArtboard>
+        </DCSection>
+
+        {/* ━━━━━━━━━━━━━━━━━━ ADMIN ━━━━━━━━━━━━━━━━━━ */}
+        <DCSection id="admin" title="06 · Dashboard del administrador (web)" subtitle="Operaciones, rutas y monitoreo en vivo">
+          <DCArtboard id="a1" label="Operaciones CDMX" width={1280} height={780}>
+            <ChromeWindow tabs={[{title:'Treca Ops · Dashboard'}]} url="ops.treca.mx/dashboard" width={1280} height={780}>
+              <AdminDashboard/>
+            </ChromeWindow>
+          </DCArtboard>
+        </DCSection>
+      </DesignCanvas>
+
+      <TweaksPanel title="Tweaks">
+        <TweakSection title="Paleta">
+          <TweakRadio
+            label="Color base"
+            value={tweaks.palette}
+            onChange={v => setTweak('palette', v)}
+            options={[
+              { value:'navy', label:'Navy' },
+              { value:'slate', label:'Slate' },
+              { value:'midnight', label:'Midnight' },
+            ]}/>
+          <div style={{ display:'flex', gap: 8, marginTop: 8 }}>
+            {Object.entries(PALETTES).map(([k,p]) => {
+              const on = k===tweaks.palette;
+              return (
+                <button key={k} onClick={()=>setTweak('palette',k)} style={{
+                  flex: 1, padding:'10px 8px', borderRadius: 10,
+                  border:`1.5px solid ${on?p.blue600:'#E5E8EE'}`,
+                  background: on?'#fff':'#fff', cursor:'pointer',
+                  display:'flex', flexDirection:'column', alignItems:'center', gap: 4,
+                }}>
+                  <div style={{ display:'flex', gap: 3 }}>
+                    <span style={{ width: 14, height: 14, borderRadius: 4, background: p.navy900 }}/>
+                    <span style={{ width: 14, height: 14, borderRadius: 4, background: p.blue600 }}/>
+                    <span style={{ width: 14, height: 14, borderRadius: 4, background: p.amber }}/>
+                  </div>
+                  <span style={{ fontSize: 10, fontWeight: 600 }}>{p.name.split(' ')[0]}</span>
+                </button>
+              );
+            })}
+          </div>
+        </TweakSection>
+      </TweaksPanel>
+    </div>
+  );
+}
+
+function TopHeader() {
+  return (
+    <div style={{
+      padding:'28px 40px 12px', display:'flex', alignItems:'flex-end', justifyContent:'space-between',
+      fontFamily:'Inter, system-ui, sans-serif', color:'rgba(40,30,20,.85)',
+    }}>
+      <div>
+        <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 2, color:'rgba(60,50,40,.55)' }}>EXPLORACIÓN DE PRODUCTO · MAYO 2026</div>
+        <h1 style={{ fontSize: 36, fontWeight: 800, letterSpacing:-1, margin:'4px 0 6px' }}>
+          treca · transporte de oficinistas
+        </h1>
+        <div style={{ fontSize: 14, color:'rgba(60,50,40,.65)', maxWidth: 720, lineHeight: 1.5 }}>
+          App para reservar asiento en rutas de transporte corporativo entre la periferia y zonas de oficina de CDMX (Reforma, Polanco, Santa Fe).
+          Tres productos: pasajero (iOS), conductor (Android), administrador (web).
+        </div>
+      </div>
+      <div style={{ fontSize: 11, color:'rgba(60,50,40,.5)', textAlign:'right', maxWidth: 220 }}>
+        Pan/zoom · arrastra para mover · scroll para zoom<br/>
+        Doble-click en títulos para renombrar
+      </div>
+    </div>
+  );
+}
+
+// ─── Brand sheet ─────────────────────────────────────
+function BrandSheet() {
+  return (
+    <div className="treca-app" style={{ width:'100%', height:'100%', background:'#fff', padding: 28, boxSizing:'border-box', overflow:'hidden' }}>
+      <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: 1.6, color: TRECA.muted }}>IDENTIDAD</div>
+      <div style={{ marginTop: 18, marginBottom: 28 }}>
+        <TrecaLogo size={42} color={TRECA.navy900}/>
+      </div>
+
+      <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap: 16, marginBottom: 22 }}>
+        <div style={{ background: TRECA.bg, borderRadius: 12, padding: 14 }}>
+          <div style={{ fontSize: 10, color: TRECA.muted, fontWeight: 700, letterSpacing: 1.2 }}>WORDMARK</div>
+          <div style={{ fontFamily: TFONT, fontWeight: 800, fontSize: 30, color: TRECA.navy900, marginTop: 4, letterSpacing:-1 }}>treca</div>
+          <div style={{ fontSize: 11, color: TRECA.muted, marginTop: 8 }}>Inter Extrabold 800 · tracking −0.04em</div>
+        </div>
+        <div style={{ background: TRECA.bg, borderRadius: 12, padding: 14, display:'flex', flexDirection:'column', justifyContent:'space-between' }}>
+          <div>
+            <div style={{ fontSize: 10, color: TRECA.muted, fontWeight: 700, letterSpacing: 1.2 }}>SÍMBOLO</div>
+          </div>
+          <svg width="56" height="44" viewBox="0 0 32 26" fill="none" style={{ alignSelf:'flex-start', marginTop: 4 }}>
+            <path d="M3 23L13 3" stroke={TRECA.navy900} strokeWidth="3.5" strokeLinecap="round"/>
+            <path d="M13 23L23 3" stroke={TRECA.navy900} strokeWidth="3.5" strokeLinecap="round" opacity=".55"/>
+            <circle cx="26.5" cy="6" r="3.5" fill={TRECA.navy900}/>
+          </svg>
+          <div style={{ fontSize: 11, color: TRECA.muted, marginTop: 6 }}>Dos rutas convergiendo en destino</div>
+        </div>
+      </div>
+
+      <div style={{ fontSize: 11, fontWeight: 800, color: TRECA.muted, letterSpacing: 1.4, marginBottom: 10 }}>TIPOGRAFÍA</div>
+      <div style={{ display:'flex', flexDirection:'column', gap: 6, marginBottom: 18 }}>
+        <div style={{ display:'flex', alignItems:'baseline', gap: 14 }}>
+          <span style={{ fontSize: 26, fontWeight: 800, letterSpacing:-.6 }}>Display 26/Bold</span>
+          <span style={{ fontSize: 11, color: TRECA.muted, fontFamily: TMONO }}>Inter 800</span>
+        </div>
+        <div style={{ display:'flex', alignItems:'baseline', gap: 14 }}>
+          <span style={{ fontSize: 17, fontWeight: 700 }}>Heading 17/Bold</span>
+          <span style={{ fontSize: 11, color: TRECA.muted, fontFamily: TMONO }}>Inter 700</span>
+        </div>
+        <div style={{ display:'flex', alignItems:'baseline', gap: 14 }}>
+          <span style={{ fontSize: 14 }}>Body 14/Regular para texto largo</span>
+          <span style={{ fontSize: 11, color: TRECA.muted, fontFamily: TMONO }}>Inter 400</span>
+        </div>
+        <div style={{ display:'flex', alignItems:'baseline', gap: 14 }}>
+          <span style={{ fontFamily: TMONO, fontSize: 14, fontWeight: 600 }}>$58.00 · 7:15 AM</span>
+          <span style={{ fontSize: 11, color: TRECA.muted, fontFamily: TMONO }}>JetBrains Mono</span>
+        </div>
+      </div>
+
+      <div style={{ fontSize: 11, fontWeight: 800, color: TRECA.muted, letterSpacing: 1.4, marginBottom: 10 }}>VOZ Y MENSAJE</div>
+      <div style={{ display:'flex', flexDirection:'column', gap: 6 }}>
+        {['Cercana, directa, sin coloquialismos forzados.','En español MX. "Tú" en producto.','Números importan: minutos ahorrados, ocupación, ETA.'].map((t,i)=>(
+          <div key={i} style={{ fontSize: 12, color: TRECA.ink2, display:'flex', gap: 6 }}>
+            <span style={{ color: TRECA.blue600, fontWeight: 800 }}>·</span>{t}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ─── Colors sheet ─────────────────────────────────────
+function ColorsSheet() {
+  const swatch = (bg, fg, label, hex) => (
+    <div style={{ background: bg, color: fg, borderRadius: 12, padding: 14, height: 96, display:'flex', flexDirection:'column', justifyContent:'space-between', border: bg==='#FFFFFF'?`1px solid ${TRECA.line}`:'none' }}>
+      <div style={{ fontSize: 11, fontWeight: 700, opacity:.7 }}>{label}</div>
+      <div className="treca-mono" style={{ fontSize: 13, fontWeight: 600 }}>{hex}</div>
+    </div>
+  );
+  return (
+    <div className="treca-app" style={{ width:'100%', height:'100%', background:'#fff', padding: 28, boxSizing:'border-box', overflow:'auto' }}>
+      <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: 1.6, color: TRECA.muted, marginBottom: 18 }}>PALETA</div>
+
+      <div style={{ fontSize: 11, fontWeight: 700, color: TRECA.muted, marginBottom: 8, letterSpacing: 1.2 }}>PRIMARIOS</div>
+      <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap: 8, marginBottom: 16 }}>
+        {swatch(TRECA.navy900, '#fff', 'Treca Navy', TRECA.navy900)}
+        {swatch(TRECA.blue600, '#fff', 'Treca Blue', TRECA.blue600)}
+      </div>
+
+      <div style={{ fontSize: 11, fontWeight: 700, color: TRECA.muted, marginBottom: 8, letterSpacing: 1.2 }}>ACENTOS Y ESTADO</div>
+      <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr 1fr 1fr', gap: 8, marginBottom: 16 }}>
+        {swatch(TRECA.amber, TRECA.navy900, 'Live', TRECA.amber)}
+        {swatch(TRECA.success, '#fff', 'OK', TRECA.success)}
+        {swatch(TRECA.warn, '#fff', 'Warn', TRECA.warn)}
+        {swatch(TRECA.danger, '#fff', 'Alert', TRECA.danger)}
+      </div>
+
+      <div style={{ fontSize: 11, fontWeight: 700, color: TRECA.muted, marginBottom: 8, letterSpacing: 1.2 }}>NEUTRALES</div>
+      <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr 1fr 1fr', gap: 8 }}>
+        {swatch(TRECA.ink, '#fff', 'Ink', TRECA.ink)}
+        {swatch(TRECA.muted, '#fff', 'Muted', TRECA.muted)}
+        {swatch(TRECA.line, TRECA.ink, 'Line', TRECA.line)}
+        {swatch('#FFFFFF', TRECA.ink, 'Surface', '#FFFFFF')}
+      </div>
+    </div>
+  );
+}
+
+// ─── Components sheet ────────────────────────────────
+function ComponentsSheet() {
+  return (
+    <div className="treca-app" style={{ width:'100%', height:'100%', background:'#fff', padding: 24, boxSizing:'border-box', overflow:'auto' }}>
+      <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: 1.6, color: TRECA.muted, marginBottom: 16 }}>COMPONENTES</div>
+
+      <div style={{ display:'flex', gap: 8, flexWrap:'wrap', marginBottom: 18 }}>
+        <TBtn kind="primary">Primary</TBtn>
+        <TBtn kind="accent">Accent</TBtn>
+        <TBtn kind="ghost">Ghost</TBtn>
+        <TBtn kind="soft">Soft</TBtn>
+        <TBtn kind="dark">Dark</TBtn>
+      </div>
+
+      <div style={{ display:'flex', gap: 6, flexWrap:'wrap', marginBottom: 22 }}>
+        <TPill tone="neutral">Default</TPill>
+        <TPill tone="blue">Reservado</TPill>
+        <TPill tone="green"><I.Check size={11}/> Verificado</TPill>
+        <TPill tone="amber"><span style={{ width:6, height:6, background: TRECA.amber, borderRadius:'50%', display:'inline-block' }}/>LIVE</TPill>
+        <TPill tone="dark">Premium</TPill>
+      </div>
+
+      <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap: 12, marginBottom: 22 }}>
+        <TCard>
+          <div style={{ fontSize: 11, color: TRECA.muted, fontWeight: 700, letterSpacing: 1.2 }}>CARD · ROUTE</div>
+          <div style={{ fontSize: 15, fontWeight: 700, marginTop: 4 }}>Sat → Reforma 222</div>
+          <div className="treca-mono" style={{ fontSize: 18, fontWeight: 800, marginTop: 8 }}>$58.00</div>
+        </TCard>
+        <TCard style={{ background: TRECA.navy900, color:'#fff', border:'none' }}>
+          <div style={{ fontSize: 11, opacity:.6, fontWeight: 700, letterSpacing: 1.2 }}>CARD · DARK</div>
+          <div style={{ fontSize: 15, fontWeight: 700, marginTop: 4 }}>Plan mensual</div>
+          <div className="treca-mono" style={{ fontSize: 18, fontWeight: 800, marginTop: 8 }}>$1,150</div>
+        </TCard>
+      </div>
+
+      <div style={{ display:'flex', gap: 10, alignItems:'center', marginBottom: 18 }}>
+        <TAvatar initials="AB" size={36} tone="navy"/>
+        <TAvatar initials="RM" size={36} tone="blue"/>
+        <TAvatar initials="LH" size={36} tone="soft"/>
+        <TAvatar initials="CM" size={36} tone="gray"/>
+        <span style={{ fontSize: 12, color: TRECA.muted, marginLeft: 8 }}>Avatars · 36px</span>
+      </div>
+
+      <div style={{ display:'grid', gridTemplateColumns:'repeat(8, 1fr)', gap: 6, color: TRECA.ink2 }}>
+        {Object.entries(I).slice(0,16).map(([k, El]) => (
+          <div key={k} style={{ display:'flex', flexDirection:'column', alignItems:'center', gap: 4, padding:'8px 0' }}>
+            <El size={20}/>
+            <span style={{ fontSize: 9, color: TRECA.muted, fontFamily: TMONO }}>{k}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
